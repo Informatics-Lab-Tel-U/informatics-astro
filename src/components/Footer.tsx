@@ -4,8 +4,24 @@ export function Footer() {
   return (
     <footer className="border-t border-border bg-background">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="flex flex-col items-center justify-between gap-4 py-8 md:h-24 md:flex-row md:py-0">
+        <div className="flex flex-col items-center justify-between gap-4 py-8 md:flex-row md:py-6">
           <div className="flex flex-col items-center gap-2 text-sm text-muted-foreground md:items-start">
+            <img
+              src="/brand/iflab-platform-dark.svg"
+              alt="Informatics Platform"
+              loading="lazy"
+              decoding="async"
+              draggable={false}
+              className="mb-1 h-5 w-auto opacity-85 select-none dark:hidden"
+            />
+            <img
+              src="/brand/iflab-platform-light.svg"
+              alt="Informatics Platform"
+              loading="lazy"
+              decoding="async"
+              draggable={false}
+              className="mb-1 hidden h-5 w-auto opacity-85 select-none dark:block"
+            />
             <p>&copy; {new Date().getFullYear()} Informatics Laboratory Telkom University.</p>
             <p>
               Hubungi kami:{" "}
