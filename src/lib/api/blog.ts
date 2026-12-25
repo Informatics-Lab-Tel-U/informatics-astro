@@ -23,10 +23,6 @@ export interface BlogPost {
   tags: Tag[];
 }
 
-// ==========================================
-// API FETCH FUNCTIONS
-// ==========================================
-
 const BACKEND_URL =
   import.meta.env.PUBLIC_HONO_BACKEND_URL || "https://manajemenasprak-backend.iflabdev.workers.dev";
 const INTERNAL_API_KEY = import.meta.env.INTERNAL_API_KEY || "";
@@ -36,6 +32,30 @@ const getFetchOptions = () => ({
     Authorization: `Bearer ${INTERNAL_API_KEY}`,
   },
 });
+
+function mapBlogPost(post: any): BlogPost {
+  return {
+    id: post.id,
+    slug: post.slug,
+    title: post.title,
+    description: post.excerpt || "",
+    content:
+      typeof post.content === "string"
+        ? post.content
+        : post.content
+          ? JSON.stringify(post.content)
+          : "",
+    pubDate: post.published_at || new Date().toISOString(),
+    author: post.pengguna?.nama_lengkap || "Admin Laboratorium",
+    heroImage: post.cover_image_url || "/default-image.svg",
+    category: post.blog_categories ||
+      post.category || { id: "0", slug: "uncategorized", name: "Uncategorized" },
+    tags: (post.tags || []).flatMap((t: any) => {
+      const tag = t.tag || t;
+      return tag ? [tag] : [];
+    }),
+  };
+}
 
 export interface PaginatedPosts {
   data: BlogPost[];
@@ -72,27 +92,7 @@ export async function getPosts(params: GetPostsParams = {}): Promise<PaginatedPo
     const json = await res.json();
     if (!json || !json.ok || !json.data) return { data: [], totalCount: 0 };
 
-    const data = json.data.map((post: any) => ({
-      id: post.id,
-      slug: post.slug,
-      title: post.title,
-      description: post.excerpt || "",
-      content:
-        typeof post.content === "string"
-          ? post.content
-          : post.content
-            ? JSON.stringify(post.content)
-            : "",
-      pubDate: post.published_at || new Date().toISOString(),
-      author: post.pengguna?.nama_lengkap || "Admin Laboratorium",
-      heroImage: post.cover_image_url || "/default-image.svg",
-      category: post.blog_categories ||
-        post.category || { id: "0", slug: "uncategorized", name: "Uncategorized" },
-      tags: (post.tags || []).flatMap((t: any) => {
-        const tag = t.tag || t;
-        return tag ? [tag] : [];
-      }),
-    }));
+    const data = json.data.map(mapBlogPost);
 
     return {
       data,
@@ -124,27 +124,7 @@ export async function getRelatedPosts(
     const json = await res.json();
     if (!json || !json.ok || !json.data) return [];
 
-    return json.data.map((post: any) => ({
-      id: post.id,
-      slug: post.slug,
-      title: post.title,
-      description: post.excerpt || "",
-      content:
-        typeof post.content === "string"
-          ? post.content
-          : post.content
-            ? JSON.stringify(post.content)
-            : "",
-      pubDate: post.published_at || new Date().toISOString(),
-      author: post.pengguna?.nama_lengkap || "Admin Laboratorium",
-      heroImage: post.cover_image_url || "/default-image.svg",
-      category: post.blog_categories ||
-        post.category || { id: "0", slug: "uncategorized", name: "Uncategorized" },
-      tags: (post.tags || []).flatMap((t: any) => {
-        const tag = t.tag || t;
-        return tag ? [tag] : [];
-      }),
-    }));
+    return json.data.map(mapBlogPost);
   } catch (err) {
     console.error("Error fetching related posts:", err);
     return [];
@@ -163,28 +143,7 @@ export async function getPostBySlug(slug: string): Promise<BlogPost | undefined>
     const json = await res.json();
     if (!json || !json.ok || !json.data) return undefined;
 
-    const post = json.data;
-    return {
-      id: post.id,
-      slug: post.slug,
-      title: post.title,
-      description: post.excerpt || "",
-      content:
-        typeof post.content === "string"
-          ? post.content
-          : post.content
-            ? JSON.stringify(post.content)
-            : "",
-      pubDate: post.published_at || new Date().toISOString(),
-      author: post.pengguna?.nama_lengkap || "Admin Laboratorium",
-      heroImage: post.cover_image_url || "/default-image.svg",
-      category: post.blog_categories ||
-        post.category || { id: "0", slug: "uncategorized", name: "Uncategorized" },
-      tags: (post.tags || []).flatMap((t: any) => {
-        const tag = t.tag || t;
-        return tag ? [tag] : [];
-      }),
-    };
+    return mapBlogPost(json.data);
   } catch (err) {
     console.error("Error fetching post:", err);
     return undefined;

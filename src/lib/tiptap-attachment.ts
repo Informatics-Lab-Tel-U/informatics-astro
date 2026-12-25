@@ -3,6 +3,20 @@ import { Node, mergeAttributes } from "@tiptap/core";
 const ONEDRIVE_CDN_ICON =
   "https://cdn.jsdelivr.net/gh/glincker/thesvg@main/public/icons/microsoft-onedrive/default.svg";
 
+function sanitizeAttachmentUrl(rawUrl?: string | null): string {
+  const trimmed = rawUrl?.trim();
+  if (!trimmed || trimmed === "#") return "#";
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) return trimmed;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === "http:" || parsed.protocol === "https:" || parsed.protocol === "mailto:") {
+      return parsed.toString();
+    }
+  } catch {
+  }
+  return "about:blank";
+}
+
 export const AttachmentNode = Node.create({
   name: "attachment",
   group: "block",
@@ -82,10 +96,9 @@ export const AttachmentNode = Node.create({
   renderHTML({ HTMLAttributes }) {
     const title = HTMLAttributes.title || HTMLAttributes["data-title"] || "Lampiran Dokumen";
     const fileType = HTMLAttributes.fileType || HTMLAttributes["data-file-type"] || "Document";
-    let downloadUrl = HTMLAttributes.downloadUrl || HTMLAttributes["data-download-url"] || "#";
-    if (downloadUrl !== "#" && !/^(https?:\/\/|\/|mailto:)/i.test(downloadUrl)) {
-      downloadUrl = "about:blank"; // sanitize invalid protocols (e.g., javascript:)
-    }
+    const downloadUrl = sanitizeAttachmentUrl(
+      HTMLAttributes.downloadUrl || HTMLAttributes["data-download-url"]
+    );
     const driveTypeAttr = HTMLAttributes.driveType || HTMLAttributes["data-drive-type"] || "drive";
     const isOneDrive =
       driveTypeAttr === "onedrive" ||
