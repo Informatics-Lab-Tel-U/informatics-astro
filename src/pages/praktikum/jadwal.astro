@@ -9,7 +9,7 @@ export const prerender = false;
 let initialJadwal: JadwalPublic[] = [];
 let fetchError: string | undefined = undefined;
 
-const BACKEND_URL = import.meta.env.PUBLIC_HONO_BACKEND_URL || "https://manajemenasprak-backend.iflabdev.workers.dev";
+const BACKEND_URL = import.meta.env.PUBLIC_HONO_BACKEND_URL || "https://api.iflab.web.id";
 
 try {
   const res = await fetch(`${BACKEND_URL}/api/jadwal/public`);

@@ -13,7 +13,7 @@ let wakil_koordinator: AslabMember[] = [];
 let asisten: AslabMember[] = [];
 let fetchError: string | undefined = undefined;
 
-const BACKEND_URL = import.meta.env.PUBLIC_HONO_BACKEND_URL || "https://manajemenasprak-backend.iflabdev.workers.dev";
+const BACKEND_URL = import.meta.env.PUBLIC_HONO_BACKEND_URL || "https://api.iflab.web.id";
 
 try {
   const res = await fetch(`${BACKEND_URL}/api/web-config/aslab_team_data`);

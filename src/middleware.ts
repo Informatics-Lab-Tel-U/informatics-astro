@@ -1,7 +1,7 @@
 import { defineMiddleware } from "astro:middleware";
 
 const BACKEND_URL =
-  import.meta.env.PUBLIC_HONO_BACKEND_URL || "https://manajemenasprak-backend.iflabdev.workers.dev";
+  import.meta.env.PUBLIC_HONO_BACKEND_URL || "https://api.iflab.web.id";
 
 const MAINTENANCE_CACHE_TTL_MS = 60_000;
 let maintenanceCache: { active: boolean; expiresAt: number } | null = null;

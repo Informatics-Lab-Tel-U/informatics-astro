@@ -24,7 +24,7 @@ export interface BlogPost {
 }
 
 const BACKEND_URL =
-  import.meta.env.PUBLIC_HONO_BACKEND_URL || "https://manajemenasprak-backend.iflabdev.workers.dev";
+  import.meta.env.PUBLIC_HONO_BACKEND_URL || "https://api.iflab.web.id";
 const INTERNAL_API_KEY = import.meta.env.INTERNAL_API_KEY || "";
 
 const getFetchOptions = () => ({
