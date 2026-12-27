@@ -3,33 +3,47 @@ import { defineMiddleware } from "astro:middleware";
 const BACKEND_URL =
   import.meta.env.PUBLIC_HONO_BACKEND_URL || "https://manajemenasprak-backend.iflabdev.workers.dev";
 
+const MAINTENANCE_CACHE_TTL_MS = 60_000;
+let maintenanceCache: { active: boolean; expiresAt: number } | null = null;
+
+async function checkMaintenanceMode(): Promise<boolean> {
+  const now = Date.now();
+  if (maintenanceCache && now < maintenanceCache.expiresAt) {
+    return maintenanceCache.active;
+  }
+
+  try {
+    const res = await fetch(`${BACKEND_URL}/api/system/maintenance?app=informaticsweb`, {
+      signal: AbortSignal.timeout(2500),
+    });
+
+    if (res.ok) {
+      const data: any = await res.json();
+      const active = !!(data?.active ?? data?.maintenance);
+      maintenanceCache = { active, expiresAt: now + MAINTENANCE_CACHE_TTL_MS };
+      return active;
+    }
+  } catch (error) {
+    console.error("Failed to check maintenance mode (Backend down):", error);
+  }
+
+  // Keep the last known status on transient errors; avoid falsely showing /maintenance on a single timeout.
+  return maintenanceCache ? maintenanceCache.active : false;
+}
+
 export const onRequest = defineMiddleware(async (context, next) => {
   const { pathname } = context.url;
 
   const isStaticAsset =
     pathname.startsWith("/_image") ||
     pathname.startsWith("/_astro") ||
-    pathname.match(/\.(png|jpg|jpeg|gif|svg|ico|webp|css|js|woff|woff2|ttf|eot)$/i);
+    (!pathname.startsWith("/api/") && pathname.includes("."));
 
   if (isStaticAsset) {
     return next();
   }
 
-  let isMaintenance = false;
-
-  try {
-    const res = await fetch(`${BACKEND_URL}/api/system/maintenance?app=informaticsweb`);
-
-    if (res.ok) {
-      const data: any = await res.json();
-      isMaintenance = !!(data?.active ?? data?.maintenance);
-    } else {
-      isMaintenance = true;
-    }
-  } catch (error) {
-    console.error("Failed to check maintenance mode (Backend down):", error);
-    isMaintenance = true;
-  }
+  const isMaintenance = await checkMaintenanceMode();
 
   if (isMaintenance && pathname.startsWith("/api/")) {
     return new Response(
